@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+
+{% block title %}Discover Matches | MATCHORA{% endblock %}
+
+{% block main %}
+<section class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 bg-brand-gray/10 relative overflow-hidden">
+
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto space-y-8 relative z-10">
+
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black pb-6">
+            <div>
+                <h1 class="text-3xl sm:text-4xl font-black text-black tracking-tight">
+                    Explore Matches<span class="text-brand-red">.</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-black/60 font-semibold mt-1">
+                    Connect with authentic profiles matched based on your active criteria. Unlock fee: <span class="text-black font-extrabold">₦{{ unlock_fee|floatformat:2 }}</span>
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="flex items-center p-1 bg-white border-2 border-black rounded-2xl shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                    <button id="btn-view-card" onclick="switchView('card')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition bg-black text-white">
+                        <i class="fa-solid fa-clone mr-1"></i> Swipe
+                    </button>
+                    <button id="btn-view-grid" onclick="switchView('grid')" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition text-black hover:text-brand-red">
+                        <i class="fa-solid fa-border-all mr-1"></i> Grid
+                    </button>
+                </div>
+
+                <a href="{% url 'edit_profile' %}" class="inline-flex items-center gap-2 px-5 py-3 bg-white border-2 border-black rounded-2xl text-xs font-black uppercase tracking-wider text-black hover:bg-black hover:text-white transition shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <span class="hidden sm:inline">Preferences</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white border-2 border-black p-4 sm:p-6 rounded-3xl shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+            <form method="GET" action="{% url 'matches' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-black/60">Gender</label>
+                    <select name="gender" class="w-full px-3 py-2 bg-brand-gray/30 border-2 border-black rounded-xl text-xs font-bold text-black focus:outline-none focus:border-brand-red cursor-pointer">
+                        <option value="">All Genders</option>
+                        {% for key, label in gender_choices %}
+                            <option value="{{ key }}" {% if request.GET.gender == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-black/60">Looking For</label>
+                    <select name="looking_for" class="w-full px-3 py-2 bg-brand-gray/30 border-2 border-black rounded-xl text-xs font-bold text-black focus:outline-none focus:border-brand-red cursor-pointer">
+                        <option value="">All Goals</option>
+                        {% for key, label in goal_choices %}
+                            <option value="{{ key }}" {% if selected_goal == key or request.GET.looking_for == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-black/60">Min Age</label>
+                    <input type="number" name="min_age" min="18" max="99" value="{{ request.GET.min_age|default:'' }}" placeholder="18" class="w-full px-3 py-2 bg-brand-gray/30 border-2 border-black rounded-xl text-xs font-bold text-black focus:outline-none focus:border-brand-red">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-black/60">Max Age</label>
+                    <input type="number" name="max_age" min="18" max="99" value="{{ request.GET.max_age|default:'' }}" placeholder="99" class="w-full px-3 py-2 bg-brand-gray/30 border-2 border-black rounded-xl text-xs font-bold text-black focus:outline-none focus:border-brand-red">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-black/60">Location / Interest</label>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="City, tag, bio..." class="w-full px-3 py-2 bg-brand-gray/30 border-2 border-black rounded-xl text-xs font-bold text-black placeholder-black/30 focus:outline-none focus:border-brand-red">
+                </div>
+
+                <div class="flex items-end gap-2">
+                    <button type="submit" class="w-full py-2.5 bg-black hover:bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl transition shadow-md flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-filter text-xs"></i>
+                        <span>Filter</span>
+                    </button>
+                    {% if request.GET %}
+                        <a href="{% url 'matches' %}" class="px-3 py-2.5 border-2 border-black rounded-xl text-black hover:bg-black hover:text-white transition" title="Clear Filters">
+                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                        </a>
+                    {% endif %}
+                </div>
+
+            </form>
+        </div>
+
+        {% if matches %}
+            <!-- Swipe Card View -->
+            <div id="swipe-card-view" class="flex flex-col items-center justify-center py-4 min-h-[620px]">
+                <div class="relative w-full max-w-sm h-[560px]">
+                    {% for match in matches %}
+                        <div class="swipe-card absolute inset-0 bg-white border-2 border-black rounded-3xl overflow-hidden shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between transition-transform duration-300 select-none" style="z-index: {{ forloop.revcounter }};">
+                            
+                            <div class="relative h-72 bg-brand-gray/40 border-b-2 border-black">
+                                <div id="match-placeholder-stack-{{ match.id }}" class="w-full h-full flex flex-col items-center justify-center text-black/30 {% if match.photo and match.photo.name %}hidden{% endif %}">
+                                    <i class="fa-solid fa-user text-6xl mb-2"></i>
+                                    <span class="text-xs font-black uppercase tracking-wider">No Photo Uploaded</span>
+                                </div>
+
+                                {% if match.photo and match.photo.name %}
+                                    <img 
+                                        src="{{ match.photo.url }}" 
+                                        alt="{{ match.user.get_full_name|default:match.user.username }}" 
+                                        class="w-full h-full object-cover pointer-events-none"
+                                        onerror="this.classList.add('hidden'); document.getElementById('match-placeholder-stack-{{ match.id }}').classList.remove('hidden');"
+                                    >
+                                {% endif %}
+
+                                {% if match.match_percentage %}
+                                    <div class="absolute top-3 left-3 bg-black/90 backdrop-blur-md text-white text-[10px] font-black px-3 py-1 rounded-full flex items-center gap-1.5 shadow-md border border-white/20">
+                                        <i class="fa-solid fa-bolt text-amber-400"></i>
+                                        <span>{{ match.match_percentage }}% MATCH</span>
+                                    </div>
+                                {% endif %}
+
+                                <a href="{% url 'report_user' match.user.id %}" class="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur-md border border-black rounded-full flex items-center justify-center text-black hover:text-brand-red transition shadow-sm z-10" title="Report Profile">
+                                    <i class="fa-solid fa-flag text-xs"></i>
+                                </a>
+
+                                {% if match.location %}
+                                    <div class="absolute bottom-3 left-3 bg-black text-white text-[10px] font-black px-3 py-1 rounded-full flex items-center gap-1.5 shadow-md">
+                                        <i class="fa-solid fa-location-dot text-brand-red"></i>
+                                        <span>{{ match.location }}</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if match.is_verified %}
+                                    <div class="absolute bottom-3 right-3 bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>Verified</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="p-5 flex-grow space-y-2">
+                                <div class="flex items-baseline justify-between">
+                                    <h3 class="text-2xl font-black text-black tracking-tight truncate flex items-center gap-1.5">
+                                        <span>{{ match.user.first_name|default:match.user.username }}</span>
+                                        {% if match.is_verified %}
+                                            <i class="fa-solid fa-circle-check text-blue-600 text-sm"></i>
+                                        {% endif %}
+                                    </h3>
+                                    {% if match.age %}
+                                        <span class="text-lg font-black text-brand-red">{{ match.age }}</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if match.looking_for %}
+                                    <div class="inline-block px-2.5 py-0.5 bg-brand-gray/40 border border-black/20 rounded-md text-[10px] font-black uppercase text-black">
+                                        <i class="fa-solid fa-bullseye text-brand-red mr-1"></i>
+                                        {{ match.get_looking_for_display|default:match.looking_for }}
+                                    </div>
+                                {% endif %}
+
+                                <p class="text-xs font-semibold text-black/70 line-clamp-2">
+                                    {{ match.bio|default:"No bio provided yet." }}
+                                </p>
+
+                                {% if match.interests %}
+                                    <div class="flex flex-wrap gap-1 pt-1">
+                                        <span class="text-[10px] font-bold bg-black/5 px-2 py-0.5 rounded-md text-black border border-black/10">
+                                            #{{ match.interests|cut:" " }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="p-4 pt-0 flex items-center justify-between gap-3">
+                                <button type="button" onclick="swipeTopCard('left')" class="flex-1 py-3 bg-white border-2 border-black rounded-2xl text-black hover:bg-black hover:text-white transition font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                                    <i class="fa-solid fa-xmark text-brand-red text-base"></i>
+                                    <span>Pass</span>
+                                </button>
+
+                                {% if match.unlocked_by_user %}
+                                    {% if match.allow_contact_sharing and match.whatsapp_number %}
+                                        <a href="https://wa.me/{{ match.whatsapp_number|cut:' '|cut:'+'|cut:'-' }}" target="_blank" class="flex-1 py-3 bg-emerald-600 border-2 border-black text-white hover:bg-emerald-700 transition font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-2xl shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                                            <span>Chat</span>
+                                        </a>
+                                    {% else %}
+                                        <button disabled class="flex-1 py-3 bg-brand-gray/50 border-2 border-black/40 text-black/60 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-2xl cursor-not-allowed">
+                                            <i class="fa-solid fa-lock text-xs"></i>
+                                            <span>Private</span>
+                                        </button>
+                                    {% endif %}
+                                {% else %}
+                                    <button type="button" onclick="openUnlockModal('{{ match.user.id }}', '{{ match.user.first_name|default:match.user.username|escapejs }}')" class="flex-1 py-3 bg-brand-red border-2 border-black text-white hover:bg-black transition font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 rounded-2xl shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                                        <i class="fa-solid fa-heart text-sm"></i>
+                                        <span>Connect (₦{{ unlock_fee|floatformat:0 }})</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Grid Card View -->
+            <div id="grid-card-view" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for match in matches %}
+                    <div class="bg-white border-2 border-black rounded-3xl overflow-hidden shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
+                        
+                        <div class="relative h-64 bg-brand-gray/30 overflow-hidden border-b-2 border-black">
+                            <div id="match-placeholder-grid-{{ match.id }}" class="w-full h-full flex flex-col items-center justify-center text-black/30 bg-brand-gray/40 {% if match.photo and match.photo.name %}hidden{% endif %}">
+                                <i class="fa-solid fa-user text-5xl mb-2"></i>
+                                <span class="text-xs font-black uppercase tracking-wider">No Photo</span>
+                            </div>
+
+                            {% if match.photo and match.photo.name %}
+                                <img 
+                                    src="{{ match.photo.url }}" 
+                                    alt="{{ match.user.get_full_name|default:match.user.username }}" 
+                                    class="w-full h-full object-cover"
+                                    onerror="this.classList.add('hidden'); document.getElementById('match-placeholder-grid-{{ match.id }}').classList.remove('hidden');"
+                                >
+                            {% endif %}
+
+                            {% if match.match_percentage %}
+                                <div class="absolute top-3 left-3 bg-black/90 backdrop-blur-md text-white text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md border border-white/20">
+                                    <i class="fa-solid fa-bolt text-amber-400"></i>
+                                    <span>{{ match.match_percentage }}% MATCH</span>
+                                </div>
+                            {% endif %}
+
+                            <a href="{% url 'report_user' match.user.id %}" class="absolute top-3 right-3 w-7 h-7 bg-white/90 backdrop-blur-md border border-black rounded-full flex items-center justify-center text-black hover:text-brand-red transition shadow-sm z-10" title="Report Profile">
+                                <i class="fa-solid fa-flag text-[10px]"></i>
+                            </a>
+
+                            {% if match.location %}
+                                <div class="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md text-white text-[10px] font-extrabold px-3 py-1 rounded-full flex items-center gap-1.5 shadow-md">
+                                    <i class="fa-solid fa-location-dot text-brand-red"></i>
+                                    <span>{{ match.location }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if match.is_verified %}
+                                <div class="absolute bottom-3 right-3 bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-md">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>Verified</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-5 flex-grow space-y-3">
+                            <div class="flex items-baseline justify-between">
+                                <h3 class="text-xl font-black text-black tracking-tight line-clamp-1 flex items-center gap-1">
+                                    <span>{{ match.user.first_name|default:match.user.username }}</span>
+                                    {% if match.is_verified %}
+                                        <i class="fa-solid fa-circle-check text-blue-600 text-xs"></i>
+                                    {% endif %}
+                                </h3>
+                                {% if match.age %}
+                                    <span class="text-base font-extrabold text-brand-red">
+                                        {{ match.age }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if match.looking_for %}
+                                <div class="inline-block px-3 py-1 bg-brand-gray/40 border border-black/10 rounded-lg text-[10px] font-black uppercase text-black">
+                                    <i class="fa-solid fa-bullseye text-brand-red mr-1"></i>
+                                    {{ match.get_looking_for_display|default:match.looking_for }}
+                                </div>
+                            {% endif %}
+
+                            <p class="text-xs font-medium text-black/70 line-clamp-2 min-h-[2.25rem]">
+                                {{ match.bio|default:"No bio provided yet." }}
+                            </p>
+
+                            {% if match.interests %}
+                                <div class="flex flex-wrap gap-1 pt-1">
+                                    <span class="text-[9px] font-bold bg-black/5 px-2 py-0.5 rounded-md text-black/80">
+                                        #{{ match.interests|cut:" " }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-5 pt-0">
+                            {% if match.unlocked_by_user %}
+                                {% if match.allow_contact_sharing and match.whatsapp_number %}
+                                    <a href="https://wa.me/{{ match.whatsapp_number|cut:' '|cut:'+'|cut:'-' }}" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-2xl transition shadow-md flex items-center justify-center gap-2">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>Chat on WhatsApp</span>
+                                    </a>
+                                {% else %}
+                                    <button disabled class="w-full py-3 bg-brand-gray/50 border-2 border-black/30 text-black/60 text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 cursor-not-allowed">
+                                        <i class="fa-solid fa-lock text-xs"></i>
+                                        <span>Contact Hidden</span>
+                                    </button>
+                                {% endif %}
+                            {% else %}
+                                <button type="button" onclick="openUnlockModal('{{ match.user.id }}', '{{ match.user.first_name|default:match.user.username|escapejs }}')" class="w-full py-3 bg-black hover:bg-brand-red text-white text-xs font-extrabold rounded-2xl transition shadow-md flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-lock-open text-xs"></i>
+                                    <span>Unlock Contact (₦{{ unlock_fee|floatformat:0 }})</span>
+                                </button>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="bg-white border-2 border-black p-12 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] text-center max-w-lg mx-auto space-y-4">
+                <div class="w-16 h-16 bg-brand-gray/30 border-2 border-black rounded-full flex items-center justify-center mx-auto text-black/40">
+                    <i class="fa-solid fa-user-slash text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-black tracking-tight">No Matches Found</h3>
+                <p class="text-xs font-semibold text-black/60 max-w-xs mx-auto">
+                    We couldn't find any profiles matching your search filters. Try adjusting your search criteria or broadening your preferences.
+                </p>
+                <a href="{% url 'matches' %}" class="inline-block px-6 py-3 bg-black text-white text-xs font-extrabold rounded-2xl hover:bg-brand-red transition shadow-md uppercase tracking-wider">
+                    Reset All Filters
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Unlock Contact Modal -->
+<div id="unlockModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
+    <div class="relative w-full max-w-md bg-white border-2 border-black rounded-3xl p-6 sm:p-8 shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] text-center space-y-6 transform transition-all scale-100">
+        
+        <!-- Close Button -->
+        <button type="button" onclick="closeUnlockModal()" class="absolute top-4 right-4 w-9 h-9 border-2 border-black rounded-full flex items-center justify-center text-black hover:bg-brand-gray/20 transition">
+            <i class="fa-solid fa-xmark text-sm font-black"></i>
+        </button>
+
+        <!-- Red Lock Header Icon -->
+        <div class="w-16 h-16 border-2 border-black rounded-2xl flex items-center justify-center mx-auto bg-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] text-brand-red">
+            <i class="fa-solid fa-lock-open text-2xl"></i>
+        </div>
+
+        <!-- Title & Subtitle -->
+        <div class="space-y-1">
+            <h3 class="text-2xl font-black text-black tracking-tight">Unlock Contact</h3>
+            <p class="text-xs font-bold text-black/60">
+                Unlocking contact profile for <span id="modalTargetName" class="text-brand-red font-black"></span> (₦{{ unlock_fee|floatformat:0 }})
+            </p>
+        </div>
+
+        <!-- Payment Option Buttons -->
+        <div class="space-y-3 pt-2">
+            <!-- Form for Instant Online Payment -->
+            <form id="onlineUnlockForm" method="POST" action="">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-4 px-5 bg-black hover:bg-brand-red text-white border-2 border-black rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-credit-card text-amber-400 text-sm"></i>
+                        <span>Instant Online Payment</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </form>
+
+            <!-- WhatsApp / Manual Transfer Action -->
+            <a id="whatsappTransferBtn" href="#" target="_blank" class="w-full py-4 px-5 bg-white hover:bg-brand-gray/20 text-black border-2 border-black rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-between transition shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-building-columns text-emerald-600 text-sm"></i>
+                    <span>Manual Transfer & WhatsApp</span>
+                </span>
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchView(mode) {
+        const swipeView = document.getElementById('swipe-card-view');
+        const gridView = document.getElementById('grid-card-view');
+        const btnCard = document.getElementById('btn-view-card');
+        const btnGrid = document.getElementById('btn-view-grid');
+
+        if (mode === 'grid') {
+            if (swipeView) swipeView.classList.add('hidden');
+            if (gridView) gridView.classList.remove('hidden');
+            btnGrid.className = 'px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition bg-black text-white';
+            btnCard.className = 'px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition text-black hover:text-brand-red';
+        } else {
+            if (gridView) gridView.classList.add('hidden');
+            if (swipeView) swipeView.classList.remove('hidden');
+            btnCard.className = 'px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition bg-black text-white';
+            btnGrid.className = 'px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition text-black hover:text-brand-red';
+        }
+    }
+
+    function swipeTopCard(direction) {
+        const cards = document.querySelectorAll('.swipe-card');
+        if (cards.length === 0) return;
+
+        const topCard = cards[0];
+        const translateX = direction === 'left' ? '-150%' : '150%';
+        const rotate = direction === 'left' ? '-20deg' : '20deg';
+
+        topCard.style.transform = `translate(${translateX}, -20px) rotate(${rotate})`;
+        topCard.style.opacity = '0';
+
+        setTimeout(() => {
+            topCard.remove();
+            if (document.querySelectorAll('.swipe-card').length === 0) {
+                location.reload();
+            }
+        }, 300);
+    }
+
+    function openUnlockModal(userId, userName) {
+        const modal = document.getElementById('unlockModal');
+        const targetName = document.getElementById('modalTargetName');
+        const form = document.getElementById('onlineUnlockForm');
+        const waBtn = document.getElementById('whatsappTransferBtn');
+
+        targetName.textContent = userName;
+        form.action = `/unlock-contact/${userId}/`; // Sets the form POST endpoint dynamically
+
+        // Formats WhatsApp message string
+        const waMessage = encodeURIComponent(`Hello, I would like to do a manual transfer to unlock contact for profile: ${userName} (User ID: ${userId}).`);
+        // Replace with your support phone number
+        waBtn.href = `https://wa.me/2347045248818?text=${waMessage}`;
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeUnlockModal() {
+        const modal = document.getElementById('unlockModal');
+        modal.classList.add('hidden');
+    }
+
+    // Close modal when clicking outside of it
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('unlockModal');
+        if (event.target === modal) {
+            closeUnlockModal();
+        }
+    });
+</script>
+{% endblock %}

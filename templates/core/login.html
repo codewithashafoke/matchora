@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In — MATCHORA{% endblock %}
+
+{% block content %}
+<section class="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
+    
+    <!-- Background Decorative Glows -->
+    <div class="absolute -top-32 -left-32 w-80 h-80 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md space-y-8 relative z-10">
+        
+        <!-- Header -->
+        <div class="text-center space-y-2">
+            <a href="{% url 'home' %}" class="inline-block text-3xl font-black tracking-tight text-black hover:text-brand-red transition">
+                MATCHORA<span class="text-brand-red">.</span>
+            </a>
+            <h2 class="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                Welcome Back
+            </h2>
+            <p class="text-sm text-black/60 font-medium">
+                Sign in to continue discovering intentional matches.
+            </p>
+        </div>
+
+        <!-- Messages / Alerts -->
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-2xl text-xs font-bold flex items-center gap-3 border {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+                        <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %} text-base"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Form Card -->
+        <div class="bg-white border-2 border-black p-8 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <form method="POST" action="{% url 'login' %}" class="space-y-5">
+                {% csrf_token %}
+
+                <!-- Username or Email Field -->
+                <div class="space-y-1.5">
+                    <label for="id_username" class="block text-xs font-black uppercase tracking-wider text-black">
+                        Username or Email
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        <input 
+                            type="text" 
+                            name="username" 
+                            id="id_username" 
+                            required 
+                            placeholder="e.g. alex@example.com"
+                            class="w-full pl-11 pr-4 py-3.5 bg-brand-gray/30 border-2 border-black/10 rounded-2xl text-sm font-semibold text-black placeholder-black/30 focus:outline-none focus:border-black transition duration-200"
+                        >
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label for="id_password" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Password
+                        </label>
+                        {% if reset_url %}
+                            <a href="{{ reset_url }}" class="text-xs font-bold text-brand-red hover:underline">
+                                Forgot?
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input 
+                            type="password" 
+                            name="password" 
+                            id="id_password" 
+                            required 
+                            placeholder="••••••••"
+                            class="w-full pl-11 pr-11 py-3.5 bg-brand-gray/30 border-2 border-black/10 rounded-2xl text-sm font-semibold text-black placeholder-black/30 focus:outline-none focus:border-black transition duration-200"
+                        >
+                        <button 
+                            type="button" 
+                            id="togglePassword" 
+                            class="absolute inset-y-0 right-0 flex items-center pr-4 text-black/40 hover:text-black transition"
+                        >
+                            <i class="fa-solid fa-eye text-sm" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me / Keep Signed In -->
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input 
+                            type="checkbox" 
+                            name="remember_me" 
+                            class="w-4 h-4 rounded border-2 border-black text-brand-red focus:ring-0 focus:ring-offset-0 cursor-pointer accent-brand-red"
+                        >
+                        <span class="text-xs font-bold text-black/70">Keep me signed in</span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button 
+                    type="submit" 
+                    class="w-full bg-black hover:bg-brand-red text-white font-extrabold text-base py-4 rounded-2xl shadow-lg transition duration-200 flex items-center justify-center gap-2 group mt-2"
+                >
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition duration-200"></i>
+                </button>
+            </form>
+
+            <!-- Social/Alternative Divider -->
+            <div class="relative my-6 text-center">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-black/10"></div>
+                </div>
+                <span class="relative bg-white px-4 text-[11px] font-black uppercase tracking-widest text-black/40">
+                    Protected & Private
+                </span>
+            </div>
+
+            <!-- Privacy Guarantee Badge -->
+            <div class="flex items-center justify-center gap-2 text-xs font-bold text-black/60 bg-brand-gray/20 py-2.5 px-4 rounded-xl">
+                <i class="fa-solid fa-shield-check text-brand-red"></i>
+                <span>Your contact info is never publicly shared.</span>
+            </div>
+        </div>
+
+        <!-- Footer Link -->
+        <p class="text-center text-sm font-medium text-black/70">
+            Don't have an account yet? 
+            <a href="{% url 'signup' %}" class="font-extrabold text-brand-red hover:underline">
+                Create one now
+            </a>
+        </p>
+
+    </div>
+</section>
+
+<!-- Password Visibility Toggle Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleBtn = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("id_password");
+        const toggleIcon = document.getElementById("toggleIcon");
+
+        if (toggleBtn && passwordInput && toggleIcon) {
+            toggleBtn.addEventListener("click", function () {
+                const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+                passwordInput.setAttribute("type", type);
+                
+                toggleIcon.classList.toggle("fa-eye");
+                toggleIcon.classList.toggle("fa-eye-slash");
+            });
+        }
+    });
+</script>
+{% endblock %}

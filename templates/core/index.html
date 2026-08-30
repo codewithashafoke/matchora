@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- 1. Landing Hero Section with Auto-Typing & Clearing Headline -->
+<section class="min-h-[85vh] flex flex-col items-center justify-center text-center px-4 py-16 bg-white relative overflow-hidden">
+    
+    <!-- Hero Background Accent -->
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-red/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Hero Headline with Typewriter Clearing/Rewriting Animation -->
+    <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black text-brand-red tracking-tight leading-none max-w-5xl min-h-[140px] sm:min-h-[180px] lg:min-h-[200px] flex items-center justify-center">
+        <span id="typed-text"></span><span class="animate-pulse border-r-4 border-brand-red ml-1">&nbsp;</span>
+    </h1>
+
+    <!-- Hero Subtitle -->
+    <p class="mt-6 text-lg sm:text-2xl text-black/75 font-medium max-w-2xl leading-relaxed">
+        Skip the surface-level endless browsing. Connect with intentional, verified singles who are actually looking to build a real relationship.
+    </p>
+
+    <!-- Action CTAs -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10 w-full max-w-md">
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'matches' %}" class="w-full sm:w-auto min-w-[220px] bg-black hover:bg-brand-red text-white font-extrabold text-base py-4 px-8 rounded-full shadow-lg transition duration-200">
+                Explore Compatible Matches
+            </a>
+        {% else %}
+            <a href="{% url 'coming_soon' %}" class="w-full sm:w-auto min-w-[180px] bg-brand-gray hover:bg-black hover:text-white text-black font-extrabold text-base py-4 px-8 rounded-full transition duration-200">
+                Download App
+            </a>
+            <a href="{% url 'signup' %}" class="w-full sm:w-auto min-w-[180px] bg-black hover:bg-brand-red text-white font-extrabold text-base py-4 px-8 rounded-full shadow-lg transition duration-200">
+                Create Account
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Trust Indicator Bar -->
+    <div class="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-black/60 font-bold uppercase tracking-wider">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-check text-brand-red"></i> Verified Profiles</span>
+        <span class="flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-emerald-600"></i> Seamless WhatsApp Intro</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-lock text-brand-red"></i> Protected Privacy</span>
+    </div>
+
+    <!-- Scroll Subtitle Prompt -->
+    <div class="mt-12 text-black/80 font-medium text-sm sm:text-base">
+        <p>Your ideal partner is closer than you think.</p>
+        <a href="#about" class="inline-block mt-2 text-brand-red hover:underline font-bold transition">
+            See how it works &darr;
+        </a>
+    </div>
+
+</section>
+
+<!-- 2. Match. Chat. Connect. Section -->
+<section id="about" class="py-24 bg-white border-t border-black/10">
+    <div class="max-w-4xl mx-auto px-6 text-center space-y-6">
+        
+        <span class="text-xs font-black uppercase tracking-widest text-brand-red">Purposeful Dating</span>
+
+        <h2 class="text-4xl sm:text-6xl lg:text-7xl font-black text-black tracking-tight leading-tight">
+            Discover. Talk. Meet Up.
+        </h2>
+
+        <p class="text-base sm:text-xl text-black/80 font-medium leading-relaxed max-w-2xl mx-auto">
+            MATCHORA bridges the gap between digital profiles and authentic conversations. We connect like-minded individuals through verified accounts and instant messaging.
+        </p>
+
+        <div class="pt-6">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'matches' %}" class="inline-block bg-brand-red hover:bg-brand-hover text-white font-extrabold text-base sm:text-lg py-4 px-10 rounded-full shadow-xl transition duration-200">
+                    Find Your Compatibility
+                </a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="inline-block bg-brand-red hover:bg-brand-hover text-white font-extrabold text-base sm:text-lg py-4 px-10 rounded-full shadow-xl transition duration-200">
+                    Get Started Free
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+<!-- 3. Dynamic Live Platform Statistics -->
+<!-- 3. Infinite Marquee Platform Statistics Section -->
+<section class="py-12 bg-black text-white relative border-y border-white/10 overflow-hidden group">
+    
+    <!-- Gradient Background Glows -->
+    <div class="absolute -left-20 top-1/2 -translate-y-1/2 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -right-20 top-1/2 -translate-y-1/2 w-72 h-72 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Edge Fade Overlay Gradients (Creates seamless entry/exit effect) -->
+    <div class="absolute left-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-r from-black via-black/80 to-transparent z-10 pointer-events-none"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-l from-black via-black/80 to-transparent z-10 pointer-events-none"></div>
+
+    <!-- Marquee Track Wrapper (Pauses on hover for readability) -->
+    <div class="flex w-full overflow-hidden select-none">
+        
+        <!-- Marquee Track (Repeated twice for seamless looping) -->
+        <div class="flex shrink-0 items-center justify-around min-w-full gap-6 animate-marquee group-hover:[animation-play-state:paused]">
+            
+            <!-- Stat Card 1 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">94%</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Meaningful</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Response Rate</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 2 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">50k+</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Active</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Verified Members</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 3 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">&lt; 24h</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Average Time</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">To First Date</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 4 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">12+</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Major Cities</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Connected Now</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+        </div>
+
+        <!-- Duplicated Track for Smooth Continuous Loop -->
+        <div class="flex shrink-0 items-center justify-around min-w-full gap-6 animate-marquee group-hover:[animation-play-state:paused]" aria-hidden="true">
+            
+            <!-- Stat Card 1 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">94%</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Meaningful</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Response Rate</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 2 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">50k+</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Active</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Verified Members</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 3 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">&lt; 24h</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Average Time</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">To First Date</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+            <!-- Stat Card 4 -->
+            <div class="flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-brand-red/50 hover:bg-white/[0.07] transition duration-300">
+                <span class="text-4xl sm:text-5xl font-black text-brand-red tracking-tight">12+</span>
+                <div class="text-left">
+                    <p class="text-xs font-black text-white uppercase tracking-wider">Major Cities</p>
+                    <p class="text-[11px] font-bold text-white/50 uppercase tracking-widest">Connected Now</p>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-white/10 hidden sm:block"></div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- 4. Profile Preview Showcase -->
+<section class="py-20 bg-white border-t border-black/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">Curated Profiles</span>
+            <h2 class="text-3xl sm:text-5xl font-black text-black">People Looking For Genuine Connections</h2>
+            <p class="text-black/70 font-medium">Explore active members in your area who share your lifestyle and values.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Card 1 -->
+            <div class="rounded-3xl overflow-hidden border-2 border-black bg-black text-white shadow-xl flex flex-col justify-between h-[440px] relative group">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800" 
+                     alt="Sarah" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300">
+                <div class="relative z-10 p-6 bg-gradient-to-t from-black via-black/40 to-transparent mt-auto w-full">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-2xl font-black">Sarah, 24</h3>
+                        <span class="bg-brand-red text-white text-xs font-black px-3 py-1 rounded-full">96% High Match</span>
+                    </div>
+                    <p class="text-xs text-white/80 font-bold mt-1"><i class="fa-solid fa-location-dot text-brand-red"></i> Lagos, Nigeria</p>
+                    <p class="text-xs text-white/90 italic mt-3 font-medium">"Architect & continuous learner. Looking for intellectually stimulating conversations."</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="rounded-3xl overflow-hidden border-2 border-black bg-black text-white shadow-xl flex flex-col justify-between h-[440px] relative group">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=800" 
+                     alt="David" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300">
+                <div class="relative z-10 p-6 bg-gradient-to-t from-black via-black/40 to-transparent mt-auto w-full">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-2xl font-black">David, 28</h3>
+                        <span class="bg-brand-red text-white text-xs font-black px-3 py-1 rounded-full">92% High Match</span>
+                    </div>
+                    <p class="text-xs text-white/80 font-bold mt-1"><i class="fa-solid fa-location-dot text-brand-red"></i> Abuja, Nigeria</p>
+                    <p class="text-xs text-white/90 italic mt-3 font-medium">"Tech enthusiast & fitness lover. Here to build something real and lasting."</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="rounded-3xl overflow-hidden border-2 border-black bg-black text-white shadow-xl flex flex-col justify-between h-[440px] relative group">
+                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=800" 
+                     alt="Amaka" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300">
+                <div class="relative z-10 p-6 bg-gradient-to-t from-black via-black/40 to-transparent mt-auto w-full">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-2xl font-black">Amaka, 26</h3>
+                        <span class="bg-brand-red text-white text-xs font-black px-3 py-1 rounded-full">98% High Match</span>
+                    </div>
+                    <p class="text-xs text-white/80 font-bold mt-1"><i class="fa-solid fa-location-dot text-brand-red"></i> Port Harcourt, Nigeria</p>
+                    <p class="text-xs text-white/90 italic mt-3 font-medium">"Creative entrepreneur who loves good food, traveling, and deep conversations."</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- 5. How It Works Steps -->
+<section id="how-it-works" class="py-24 bg-black text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">Simple Pathway</span>
+            <h2 class="text-3xl sm:text-5xl font-black">How MATCHORA Works</h2>
+            <p class="text-white/70 font-medium">A streamlined process designed to take you from online viewing to offline dates.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <div class="p-8 rounded-3xl bg-white/5 border border-white/10 space-y-4 hover:border-brand-red/50 transition duration-300">
+                <div class="w-12 h-12 rounded-full bg-brand-red text-white flex items-center justify-center font-black text-xl">
+                    1
+                </div>
+                <h3 class="text-xl font-bold">Build Your Profile</h3>
+                <p class="text-white/70 text-sm leading-relaxed font-medium">
+                    Showcase your personality, upload high-quality photos, and highlight what you're genuinely looking for.
+                </p>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-white/5 border border-white/10 space-y-4 hover:border-brand-red/50 transition duration-300">
+                <div class="w-12 h-12 rounded-full bg-brand-red text-white flex items-center justify-center font-black text-xl">
+                    2
+                </div>
+                <h3 class="text-xl font-bold">Review Smart Matches</h3>
+                <p class="text-white/70 text-sm leading-relaxed font-medium">
+                    Our platform recommends compatible partners nearby based on mutual interests, lifestyle, and relationship goals.
+                </p>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-white/5 border border-white/10 space-y-4 hover:border-brand-red/50 transition duration-300">
+                <div class="w-12 h-12 rounded-full bg-brand-red text-white flex items-center justify-center font-black text-xl">
+                    3
+                </div>
+                <h3 class="text-xl font-bold">Start Direct Dialogue</h3>
+                <p class="text-white/70 text-sm leading-relaxed font-medium">
+                    Unlock contact access and move your discussion directly to WhatsApp—where real communication happens naturally.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- 6. Why Choose MATCHORA (Feature Grid) -->
+<section class="py-24 bg-white border-t border-black/10">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">The MATCHORA Advantage</span>
+            <h2 class="text-3xl sm:text-5xl font-black text-black">A Refreshing Approach to Dating</h2>
+            <p class="text-black/70 font-medium">Built to eliminate app fatigue, fake accounts, and passive matching games.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="p-6 rounded-2xl border-2 border-black/10 bg-white hover:border-black transition duration-200">
+                <div class="w-10 h-10 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center font-black mb-4">
+                    <i class="fa-solid fa-comments text-lg"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Direct Messaging</h3>
+                <p class="text-sm text-black/70 font-medium">Bypass slow app inboxes and build real momentum by chatting directly where you're active.</p>
+            </div>
+
+            <div class="p-6 rounded-2xl border-2 border-black/10 bg-white hover:border-black transition duration-200">
+                <div class="w-10 h-10 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center font-black mb-4">
+                    <i class="fa-solid fa-sliders text-lg"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">High Intent</h3>
+                <p class="text-sm text-black/70 font-medium">Designed exclusively for individuals seeking meaningful, long-term relationships.</p>
+            </div>
+
+            <div class="p-6 rounded-2xl border-2 border-black/10 bg-white hover:border-black transition duration-200">
+                <div class="w-10 h-10 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center font-black mb-4">
+                    <i class="fa-solid fa-user-check text-lg"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Account Screening</h3>
+                <p class="text-sm text-black/70 font-medium">Every profile is reviewed to keep fake accounts away and maintain a high-quality community.</p>
+            </div>
+
+            <div class="p-6 rounded-2xl border-2 border-black/10 bg-white hover:border-black transition duration-200">
+                <div class="w-10 h-10 rounded-xl bg-brand-red/10 text-brand-red flex items-center justify-center font-black mb-4">
+                    <i class="fa-solid fa-heart text-lg"></i>
+                </div>
+                <h3 class="font-bold text-lg mb-2">Focused Matching</h3>
+                <p class="text-sm text-black/70 font-medium">Quality over quantity. Receive profile recommendations tailored to what matters to you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. Success Stories / Testimonials -->
+<section class="py-24 bg-black/5 border-t border-black/10">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">Member Experiences</span>
+            <h2 class="text-3xl sm:text-5xl font-black text-black">Couples Who Found Their Person</h2>
+            <p class="text-black/70 font-medium">Read how members turned matches into lasting partnerships.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div class="p-8 rounded-3xl bg-white border-2 border-black shadow-lg space-y-4">
+                <div class="flex items-center gap-1 text-brand-red text-sm">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-black/80 font-medium italic leading-relaxed text-sm sm:text-base">
+                    "Traditional apps felt like an endless cycle of surface messaging that lead nowhere. Connecting directly on WhatsApp allowed us to plan our first date within days!"
+                </p>
+                <div class="pt-2 border-t border-black/10 flex items-center justify-between text-xs font-bold text-black/70">
+                    <span>Tunde & Chiamaka</span>
+                    <span class="text-brand-red">Lagos, Nigeria</span>
+                </div>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-white border-2 border-black shadow-lg space-y-4">
+                <div class="flex items-center gap-1 text-brand-red text-sm">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-black/80 font-medium italic leading-relaxed text-sm sm:text-base">
+                    "The profile moderation made me feel completely comfortable using the platform. I met someone who truly aligns with my goals, and we've been together ever since."
+                </p>
+                <div class="pt-2 border-t border-black/10 flex items-center justify-between text-xs font-bold text-black/70">
+                    <span>Emmanuel & Blessing</span>
+                    <span class="text-brand-red">Abuja, Nigeria</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. Safety & Trust Highlights -->
+<section id="features" class="py-20 bg-white text-black border-t border-black/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+            
+            <div class="p-8 rounded-3xl bg-brand-gray/40 border border-black/10 space-y-3">
+                <i class="fa-solid fa-shield-halved text-brand-red text-3xl"></i>
+                <h3 class="text-xl font-bold">Authentic Profiles</h3>
+                <p class="text-black/70 text-sm font-medium">
+                    Every member account is evaluated to maintain safety standards and eliminate non-genuine interactions.
+                </p>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-black text-white space-y-3">
+                <i class="fa-brands fa-whatsapp text-brand-red text-3xl"></i>
+                <h3 class="text-xl font-bold">Direct Messaging Access</h3>
+                <p class="text-white/70 text-sm font-medium">
+                    Skip delayed app inbox replies. Connect directly on WhatsApp where you already communicate daily.
+                </p>
+            </div>
+
+            <div class="p-8 rounded-3xl bg-brand-gray/40 border border-black/10 space-y-3">
+                <i class="fa-solid fa-bullseye text-brand-red text-3xl"></i>
+                <h3 class="text-xl font-bold">Relationship Oriented</h3>
+                <p class="text-black/70 text-sm font-medium">
+                    Tailored specifically for singles seeking meaningful partnership rather than casual browsing.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- 9. Frequently Asked Questions -->
+<section id="support" class="py-20 bg-white border-t border-black/10">
+    <div class="max-w-3xl mx-auto px-6 space-y-8">
+        
+        <div class="text-center space-y-2">
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">Questions & Answers</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-black">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-4">
+            <details class="group border-2 border-black rounded-2xl p-4 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
+                <summary class="flex items-center justify-between font-bold text-black text-base">
+                    <span>What makes MATCHORA different?</span>
+                    <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down text-brand-red"></i></span>
+                </summary>
+                <p class="mt-3 text-sm text-black/70 font-medium leading-relaxed">
+                    Unlike standard swipe apps that keep you stuck messaging inside complex app inboxes, MATCHORA connects compatible singles directly over WhatsApp so you can build real chemistry quickly.
+                </p>
+            </details>
+
+            <details class="group border-2 border-black rounded-2xl p-4 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
+                <summary class="flex items-center justify-between font-bold text-black text-base">
+                    <span>How are accounts verified?</span>
+                    <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down text-brand-red"></i></span>
+                </summary>
+                <p class="mt-3 text-sm text-black/70 font-medium leading-relaxed">
+                    Profiles undergo manual moderation and phone verification to keep spammers and fake accounts off the platform, maintaining a high-quality community.
+                </p>
+            </details>
+
+            <details class="group border-2 border-black rounded-2xl p-4 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
+                <summary class="flex items-center justify-between font-bold text-black text-base">
+                    <span>How do WhatsApp connections work?</span>
+                    <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down text-brand-red"></i></span>
+                </summary>
+                <p class="mt-3 text-sm text-black/70 font-medium leading-relaxed">
+                    Once mutual interest is established, MATCHORA provides a direct link to initiate a conversation on WhatsApp without needing to share phone numbers upfront manually.
+                </p>
+            </details>
+
+            <details class="group border-2 border-black rounded-2xl p-4 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
+                <summary class="flex items-center justify-between font-bold text-black text-base">
+                    <span>In which locations is MATCHORA available?</span>
+                    <span class="transition group-open:rotate-180"><i class="fa-solid fa-chevron-down text-brand-red"></i></span>
+                </summary>
+                <p class="mt-3 text-sm text-black/70 font-medium leading-relaxed">
+                    MATCHORA connects singles across major metropolitan areas including Lagos, Abuja, Port Harcourt, Ibadan, Enugu, and surrounding regions.
+                </p>
+            </details>
+        </div>
+
+    </div>
+</section>
+
+<!-- 10. Final Call-to-Action -->
+<section class="py-20 bg-brand-red text-white text-center">
+    <div class="max-w-4xl mx-auto px-6 space-y-6">
+        <h2 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight">
+            Ready for a genuine connection?
+        </h2>
+        <p class="text-white/90 text-base sm:text-lg font-medium max-w-xl mx-auto">
+            Join thousands of singles building purposeful relationships on MATCHORA today.
+        </p>
+        <div>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'matches' %}" class="inline-block bg-black hover:bg-white hover:text-black text-white font-extrabold text-base py-4 px-10 rounded-full shadow-2xl transition duration-200">
+                    Explore Matches
+                </a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="inline-block bg-black hover:bg-white hover:text-black text-white font-extrabold text-base py-4 px-10 rounded-full shadow-2xl transition duration-200">
+                    Get Started Now
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- JavaScript for Animated Typewriter / Clearing Headline -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const phrases = [
+            "Real Connections Begin Here.",
+            "Intentional Dating Made Simple.",
+            "Direct WhatsApp Intros.",
+            "Find Your Person Today."
+        ];
+        
+        const el = document.getElementById("typed-text");
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function typeLoop() {
+            const currentPhrase = phrases[phraseIndex];
+
+            if (isDeleting) {
+                el.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                el.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 40 : 80;
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                // Pause at the end of typing before starting to delete
+                typeSpeed = 2200;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                // Short pause before starting the next phrase
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 400;
+            }
+
+            setTimeout(typeLoop, typeSpeed);
+        }
+
+        typeLoop();
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile — MATCHORA{% endblock %}
+
+{% block main %}
+<section class="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-brand-gray/10 relative overflow-hidden">
+    
+    <!-- Decorative Ambient Glows -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-brand-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-3xl mx-auto space-y-8 relative z-10">
+        
+        <!-- Header -->
+        <div class="text-center space-y-2">
+            <h1 class="text-3xl sm:text-4xl font-black text-black tracking-tight">
+                Craft Your Profile<span class="text-brand-red">.</span>
+            </h1>
+            <p class="text-sm sm:text-base text-black/60 font-medium">
+                Keep your profile authentic and up-to-date to attract compatible matches.
+            </p>
+        </div>
+
+        <!-- Messages / Alerts -->
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-3 border {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+                        <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %} text-base"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Non-Field Form Errors -->
+        {% if form.non_field_errors %}
+            <div class="p-4 rounded-2xl text-xs sm:text-sm font-bold bg-red-50 text-red-700 border border-red-200 space-y-1">
+                {% for error in form.non_field_errors %}
+                    <p class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>{{ error }}</span>
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Form Container Card -->
+        <div class="bg-white border-2 border-black p-6 sm:p-10 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <form method="POST" enctype="multipart/form-data" action="{% url 'edit_profile' %}" class="space-y-8">
+                {% csrf_token %}
+
+                <!-- Avatar Upload Section -->
+                <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-black/10">
+                    <div class="relative group">
+                        <div class="w-32 h-32 rounded-3xl overflow-hidden border-2 border-black bg-brand-gray/30 flex items-center justify-center relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                            <!-- Camera Placeholder (Shown when no image is present) -->
+                            <div id="photo-placeholder" class="flex flex-col items-center justify-center text-black/40 {% if form.instance.photo and form.instance.photo.name %}hidden{% endif %}">
+                                <i class="fa-solid fa-camera text-3xl mb-1"></i>
+                                <span class="text-[10px] font-black uppercase">No Photo</span>
+                            </div>
+
+                            <!-- Photo Image Tag -->
+                            <img 
+                                id="photo-preview" 
+                                src="{% if form.instance.photo and form.instance.photo.name %}{{ form.instance.photo.url }}{% endif %}" 
+                                alt="Profile Photo" 
+                                class="w-full h-full object-cover {% if not form.instance.photo or not form.instance.photo.name %}hidden{% endif %}"
+                                onerror="this.classList.add('hidden'); document.getElementById('photo-placeholder').classList.remove('hidden');"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="text-center sm:text-left space-y-2">
+                        <h3 class="text-sm font-black uppercase tracking-wider text-black">Profile Picture</h3>
+                        <p class="text-xs text-black/60 font-medium max-w-xs">
+                            Upload a clear photo of yourself. High quality portraits receive up to 80% higher responses.
+                        </p>
+                        <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-black hover:bg-brand-red text-white text-xs font-extrabold rounded-xl cursor-pointer transition duration-200 shadow-md">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Choose Photo</span>
+                            {{ form.photo }}
+                        </label>
+                        {% if form.photo.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.photo.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Account Information (User Fields) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- First Name -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            First Name
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-user text-sm"></i>
+                            </span>
+                            {{ form.first_name }}
+                        </div>
+                        {% if form.first_name.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.email.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Email Address
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-envelope text-sm"></i>
+                            </span>
+                            {{ form.email }}
+                        </div>
+                        {% if form.email.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Personal Information Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    
+                    <!-- Age -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.age.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Age
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-cake-candles text-sm"></i>
+                            </span>
+                            {{ form.age }}
+                        </div>
+                        {% if form.age.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.age.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.gender.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Gender
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none z-10">
+                                <i class="fa-solid fa-venus-mars text-sm"></i>
+                            </span>
+                            {{ form.gender }}
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </span>
+                        </div>
+                        {% if form.gender.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.gender.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Location -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.location.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Location / City
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-location-dot text-sm"></i>
+                            </span>
+                            {{ form.location }}
+                        </div>
+                        {% if form.location.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.location.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Dating Goal / Looking For -->
+                    <div class="space-y-1.5">
+                        <label for="{{ form.looking_for.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                            Looking For
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none z-10">
+                                <i class="fa-solid fa-bullseye text-sm"></i>
+                            </span>
+                            {{ form.looking_for }}
+                            <span class="absolute inset-y-0 right-0 flex items-center pr-4 text-black/40 pointer-events-none">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </span>
+                        </div>
+                        {% if form.looking_for.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.looking_for.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <!-- Contact Information & Privacy -->
+                <div class="p-5 rounded-2xl bg-brand-gray/20 border border-black/10 space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="{{ form.whatsapp_number.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                            <span>WhatsApp Contact Number</span>
+                        </label>
+                        {{ form.whatsapp_number }}
+                        <p class="text-[11px] font-bold text-black/50">
+                            This contact is encrypted and only shared with matches who explicitly unlock your profile.
+                        </p>
+                        {% if form.whatsapp_number.errors %}
+                            <p class="text-xs text-red-600 font-bold mt-1">{{ form.whatsapp_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Allow Sharing Checkbox -->
+                    <label class="flex items-start gap-3 cursor-pointer pt-2">
+                        {{ form.allow_contact_sharing }}
+                        <div>
+                            <span class="text-xs font-black text-black block">Allow Compatible Matches To Unlock My Contact</span>
+                            <span class="text-[11px] font-semibold text-black/60">Unchecking this hides your profile from the discover feed.</span>
+                        </div>
+                    </label>
+                    {% if form.allow_contact_sharing.errors %}
+                        <p class="text-xs text-red-600 font-bold mt-1">{{ form.allow_contact_sharing.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Bio / About Me -->
+                <div class="space-y-1.5">
+                    <label for="{{ form.bio.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                        Bio / About You
+                    </label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}
+                        <p class="text-xs text-red-600 font-bold mt-1">{{ form.bio.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Interests & Hobbies -->
+                <div class="space-y-1.5">
+                    <label for="{{ form.interests.id_for_label }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                        Interests & Passions (Comma Separated)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-black/40 pointer-events-none">
+                            <i class="fa-solid fa-heart text-sm"></i>
+                        </span>
+                        {{ form.interests }}
+                    </div>
+                    {% if form.interests.errors %}
+                        <p class="text-xs text-red-600 font-bold mt-1">{{ form.interests.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-black/10">
+                    <a 
+                        href="{% url 'matches' %}" 
+                        class="w-full sm:w-auto px-6 py-3.5 border-2 border-black font-extrabold text-sm text-black rounded-2xl hover:bg-black/5 text-center transition duration-200"
+                    >
+                        Cancel
+                    </a>
+                    <button 
+                        type="submit" 
+                        class="w-full sm:w-auto px-8 py-3.5 bg-black hover:bg-brand-red text-white font-extrabold text-sm rounded-2xl shadow-lg transition duration-200 flex items-center justify-center gap-2 group cursor-pointer"
+                    >
+                        <i class="fa-solid fa-floppy-disk text-xs"></i>
+                        <span>Save Profile</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</section>
+
+<!-- Photo Live Preview Script & Icon Padding Fix -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const photoInput = document.getElementById("id_photo");
+        const photoPreview = document.getElementById("photo-preview");
+        const photoPlaceholder = document.getElementById("photo-placeholder");
+
+        if (photoInput) {
+            // Apply the hidden class to file input so button handles trigger
+            photoInput.classList.add("hidden");
+
+            photoInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        if (photoPreview) {
+                            photoPreview.src = e.target.result;
+                            photoPreview.classList.remove("hidden");
+                        }
+                        if (photoPlaceholder) {
+                            photoPlaceholder.classList.add("hidden");
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Add padding left for form fields wrapped with left-hand icons
+        const iconFields = ['id_first_name', 'id_email', 'id_age', 'id_gender', 'id_location', 'id_looking_for', 'id_interests'];
+        iconFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('pl-11');
+            }
+        });
+    });
+</script>
+{% endblock %}

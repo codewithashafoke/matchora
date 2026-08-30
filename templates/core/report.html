@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}MATCHORA | Report User{% endblock %}
+
+{% block main %}
+<div class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="{% url 'matches' %}" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-black/60 hover:text-brand-red transition mb-4">
+            <i class="fa-solid fa-arrow-left"></i> Back to Matches
+        </a>
+        <h1 class="text-3xl sm:text-4xl font-black text-black tracking-tight font-serif-title">
+            Submit a Report
+        </h1>
+        <p class="text-sm font-medium text-black/60 mt-1">
+            We prioritize safety and community trust. Please let us know why you are reporting this user.
+        </p>
+    </div>
+
+    <!-- Reported User Card Summary -->
+    {% if target_user %}
+    <div class="p-4 sm:p-5 rounded-2xl bg-brand-gray/20 border-2 border-black flex items-center gap-4 mb-8">
+        <div class="w-12 h-12 rounded-xl bg-brand-red text-white font-black flex items-center justify-center text-base border-2 border-black overflow-hidden flex-shrink-0">
+            {% if target_user.profile.photo %}
+                <img src="{{ target_user.profile.photo.url }}" alt="{{ target_user.username }}" class="w-full h-full object-cover">
+            {% else %}
+                {{ target_user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div>
+            <p class="text-xs font-black uppercase tracking-wider text-black/40">Reporting User</p>
+            <p class="text-base font-black text-black">
+                {{ target_user.first_name|default:target_user.username }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Report Form -->
+    <form method="post" action="{% url 'report_user' target_user.id %}" class="bg-white border-2 border-black rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="p-4 rounded-2xl bg-black text-white text-xs font-bold border border-brand-red space-y-1">
+                {% for error in form.non_field_errors %}
+                    <p class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-brand-red"></i>
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Reason / Category Selection -->
+        <div class="space-y-2">
+            <label for="{{ form.reason.id_for_label|default:'id_reason' }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                Reason for Report <span class="text-brand-red">*</span>
+            </label>
+            <div class="relative">
+                <select id="{{ form.reason.id_for_label|default:'id_reason' }}" name="{{ form.reason.name|default:'reason' }}" required
+                    class="w-full bg-white border-2 border-black rounded-2xl px-4 py-3 text-sm font-bold text-black focus:outline-none focus:ring-2 focus:ring-brand-red appearance-none cursor-pointer">
+                    <option value="" disabled selected>Select a reason...</option>
+                    {% if form.reason.field.choices %}
+                        {% for value, label in form.reason.field.choices %}
+                            {% if value %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        {% for value, label in reasons %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-black">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+            </div>
+            {% if form.reason.errors %}
+                <p class="text-xs font-bold text-brand-red mt-1">{{ form.reason.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Detailed Description -->
+        <div class="space-y-2">
+            <label for="{{ form.details.id_for_label|default:'id_details' }}" class="block text-xs font-black uppercase tracking-wider text-black">
+                Additional Details
+            </label>
+            <textarea id="{{ form.details.id_for_label|default:'id_details' }}" name="{{ form.details.name|default:'details' }}" rows="5"
+                placeholder="Please describe what happened in detail..."
+                class="w-full bg-white border-2 border-black rounded-2xl p-4 text-sm font-semibold text-black placeholder:text-black/40 focus:outline-none focus:ring-2 focus:ring-brand-red resize-y"></textarea>
+            {% if form.details.errors %}
+                <p class="text-xs font-bold text-brand-red mt-1">{{ form.details.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Confidentiality Notice -->
+        <div class="p-4 rounded-2xl bg-brand-gray/10 border border-black/10 flex items-start gap-3 text-xs text-black/70 font-medium">
+            <i class="fa-solid fa-user-shield text-brand-red text-base mt-0.5 flex-shrink-0"></i>
+            <p>Your report is completely confidential. The reported user will not be informed who filed the report.</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-4 border-t border-black/10">
+            <a href="{% url 'matches' %}" class="w-full sm:w-auto px-6 py-3 rounded-2xl border-2 border-black text-xs font-black uppercase tracking-wider text-center hover:bg-brand-gray/20 transition">
+                Cancel
+            </a>
+            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-brand-red hover:bg-black text-white border-2 border-black text-xs font-black uppercase tracking-wider rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-flag"></i>
+                <span>Submit Report</span>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

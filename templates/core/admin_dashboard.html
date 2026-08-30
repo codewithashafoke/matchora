@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | MATCHORA{% endblock %}
+
+{% block main %}
+<div class="p-4 sm:p-8 lg:p-12 space-y-8 max-w-7xl mx-auto w-full">
+
+    <!-- Header & Quick Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black pb-6">
+        <div>
+            <span class="text-xs font-black uppercase tracking-widest text-brand-red">Control Center</span>
+            <h1 class="text-3xl sm:text-4xl font-black text-black tracking-tight mt-1">Platform Overview</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{% url 'custom_admin' %}" class="px-5 py-2.5 border-2 border-black text-black text-xs font-black uppercase tracking-wider rounded-xl hover:bg-brand-gray/20 transition flex items-center gap-2">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>Refresh</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Total Revenue -->
+        <div class="p-6 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-black/60">Total Revenue</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center border border-black">
+                    <i class="fa-solid fa-naira-sign text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-3xl font-black text-black tracking-tight">₦{{ total_earnings|floatformat:2 }}</p>
+                <p class="text-[10px] text-black/50 font-bold mt-1">From contact unlocks</p>
+            </div>
+        </div>
+
+        <!-- Registered Profiles -->
+        <div class="p-6 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-black/60">Total Profiles</span>
+                <div class="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center border border-black">
+                    <i class="fa-solid fa-users text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-3xl font-black text-black tracking-tight">{{ profiles.count }}</p>
+                <p class="text-[10px] text-black/50 font-bold mt-1">Registered members</p>
+            </div>
+        </div>
+
+        <!-- Pending Reports -->
+        <div class="p-6 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-black/60">Active Reports</span>
+                <div class="w-10 h-10 rounded-xl bg-brand-red text-white flex items-center justify-center border border-black">
+                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-3xl font-black text-black tracking-tight">{{ reports.count }}</p>
+                <p class="text-[10px] text-amber-600 font-bold mt-1">Requires review</p>
+            </div>
+        </div>
+
+        <!-- Current Unlock Fee -->
+        <div class="p-6 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase tracking-wider text-black/60">Unlock Fee</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-400 text-black flex items-center justify-center border border-black">
+                    <i class="fa-solid fa-tag text-sm"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-3xl font-black text-black tracking-tight">₦{{ setting.unlock_fee }}</p>
+                <p class="text-[10px] text-black/50 font-bold mt-1">Current unlock price</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Admin Operations Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Member Management Table (2 Columns wide) -->
+        <div class="lg:col-span-2 bg-white border-2 border-black rounded-2xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-black tracking-tight">Registered Members</h2>
+                    <p class="text-xs font-semibold text-black/50">Verify profiles or manage active accounts</p>
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-black text-[10px] font-black uppercase tracking-wider text-black/60 bg-brand-gray/20">
+                            <th class="py-3 px-4">User</th>
+                            <th class="py-3 px-4">Verification</th>
+                            <th class="py-3 px-4">Joined</th>
+                            <th class="py-3 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-black/10 text-xs font-bold">
+                        {% for profile in profiles %}
+                        <tr class="hover:bg-brand-gray/10 transition">
+                            <td class="py-3 px-4 flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-brand-red text-white font-black flex items-center justify-center text-xs border border-black uppercase overflow-hidden">
+                                    {% if profile.photo %}
+                                        <img src="{{ profile.photo.url }}" alt="" class="w-full h-full object-cover">
+                                    {% else %}
+                                        {{ profile.user.username|first }}
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <p class="text-black font-black truncate max-w-[120px]">{{ profile.user.username }}</p>
+                                    <p class="text-[10px] text-black/50 font-medium truncate max-w-[120px]">{{ profile.user.email }}</p>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if profile.is_verified %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        <i class="fa-solid fa-circle-check"></i> Verified
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                                        Unverified
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-black/60 font-medium text-[11px]">
+                                {{ profile.user.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td class="py-3 px-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    {% if not profile.is_verified %}
+                                    <form method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="verify_user">
+                                        <input type="hidden" name="profile_id" value="{{ profile.id }}">
+                                        <button type="submit" title="Verify User" class="w-7 h-7 rounded-lg border border-black bg-emerald-500 text-white flex items-center justify-center hover:bg-emerald-600 transition">
+                                            <i class="fa-solid fa-check text-[10px]"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    <form method="POST" class="inline" onsubmit="return confirm('Delete user {{ profile.user.username }}?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_user">
+                                        <input type="hidden" name="user_id" value="{{ profile.user.id }}">
+                                        <button type="submit" title="Delete Account" class="w-7 h-7 rounded-lg border border-black bg-brand-red text-white flex items-center justify-center hover:bg-black transition">
+                                            <i class="fa-solid fa-trash text-[10px]"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-black/50 text-xs">No registered profiles yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Platform Settings & User Reports (1 Column) -->
+        <div class="space-y-6">
+            
+            <!-- Price Config Panel -->
+            <div class="bg-black text-white border-2 border-black rounded-2xl p-6 shadow-[4px_4px_0px_0px_rgba(211,47,47,1)] space-y-4">
+                <h3 class="text-lg font-black tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-gear text-brand-red"></i>
+                    <span>Fee Configuration</span>
+                </h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_fee">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-wider text-white/70 mb-1">Unlock Price (NGN)</label>
+                        <input type="number" step="0.01" name="unlock_fee" value="{{ setting.unlock_fee }}" required class="w-full px-4 py-2 bg-white text-black border-2 border-black rounded-xl text-sm font-bold focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-brand-red hover:bg-white hover:text-black transition text-white rounded-xl text-xs font-black uppercase tracking-wider border border-white/20">
+                        Update Unlock Fee
+                    </button>
+                </form>
+            </div>
+
+            <!-- Scam / Fake Profile Reports -->
+            <div class="bg-white border-2 border-black rounded-2xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4">
+                <h3 class="text-lg font-black text-black tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-brand-red"></i>
+                    <span>Pending Reports</span>
+                </h3>
+                
+                <div class="space-y-3 text-xs font-bold max-h-[350px] overflow-y-auto pr-1">
+                    {% for report in reports %}
+                    <div class="p-3 border-2 border-black rounded-xl bg-brand-gray/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-brand-red font-black text-[10px] uppercase">@{{ report.reported_user.username }}</span>
+                            <span class="text-[9px] text-black/50">{{ report.created_at|date:"M d, H:i" }}</span>
+                        </div>
+                        <p class="text-black text-xs font-black">{{ report.get_reason_display|default:report.reason }}</p>
+                        <p class="text-black/70 text-[11px] font-medium leading-tight">{{ report.details }}</p>
+                        <div class="pt-2 flex items-center justify-between border-t border-black/10">
+                            <span class="text-[10px] text-black/40">By @{{ report.reporter.username }}</span>
+                            <form method="POST" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="resolve_report">
+                                <input type="hidden" name="report_id" value="{{ report.id }}">
+                                <button type="submit" class="px-2.5 py-1 bg-black text-white text-[10px] font-black uppercase rounded-lg hover:bg-brand-red transition">
+                                    Resolve
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-black/50 text-xs text-center py-4">No pending reports to resolve.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
